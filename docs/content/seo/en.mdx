@@ -9,9 +9,10 @@ keywords:
     - seo skill
     - seo audit
     - answer engine optimization
+    - search console
     - claude code skills
 image: "/assets/docs/seo/hero.en.jpg"
-updated: "2026-08-11"
+updated: "2026-12-16"
 ---
 
 `/seo` audits an entire website for search and answer-engine visibility, then fixes what it finds.
@@ -40,7 +41,7 @@ install and symlink mechanics.
 ## Run it
 
 ```
-/seo [--scan] [--plan] [--force] [--out <path>] [--research-keywords] [scope]
+/seo [--scan] [--plan] [--force] [--out <path>] [--research-keywords] [--loop] [scope]
 ```
 
 A bare `/seo` audits the whole site and applies fixes. There is no `audit` keyword to type: audit is
@@ -53,12 +54,47 @@ the default mode and runs unless a mode flag is present.
 | `--plan` | List every finding and apply nothing until you reply `approve` or `approve <ids>`. | Off |
 | `--force` | Apply every fix unattended, including the de-index class, with no confirmation. Warned about once before it is used. | Off |
 | `--out <path>` | Persist the report to `<path>`. A committed report drives pass-numbering across sessions. | Off - the report is emitted inline in the response |
+| `--loop` | Switch to the continuous-improvement loop: one small, recorded step per run, meant for a schedule. See [Keep improving](#keep-improving-with-loop). | Off |
 | `--research-keywords` | Switch to keyword research: harvest candidate keywords from the repo, score them 1-10 via Google Trends and the SERP, and merge a ranked list into `.agentstore/seo/keywords.md`. Idempotent, and `--scan` prints the list instead of writing it. | Off |
 
 Two further flags, `--research-dev-only` and `--improve-research-dev-only`, are **internal**. They
 rewrite the skill's own bundled research corpus and checklist, only run inside the claudekit source
 repo, and stop immediately if they detect they are running from a `node_modules` install. Ignore them
 in a consumer project.
+
+## Keep improving with `--loop`
+
+`/seo --loop` runs one iteration of a loop you schedule (a `/loop`, a scheduled agent, or a cron job running
+`claude -p "/seo --loop"`). Each run does a little and remembers what it did:
+
+1. **Judges past changes.** A change made 28 or more days ago (after Google recrawled the page) is compared
+   with the 28 days before it, against pages that were not touched, skipping Search Console data anomalies
+   and announced ranking updates. The verdict is helped, no change, hurt (a revert is proposed) or
+   inconclusive. Two attempts on a page with no movement park it.
+2. **Checks drift.** The run compares the site with the snapshot it saved last time. A canonical, `noindex`,
+   sitemap or status change nobody recorded is a Critical finding.
+3. **Refreshes a persistent queue.** Unfixed audit findings from a rotating slice of templates, Search
+   Console opportunities, pages added since the last run, internal-link suggestions and stale facts. It
+   never re-adds a fix you rejected.
+4. **Makes the next few changes** (three by default), at most one kind of change per page at a time, so
+   each result can be attributed. Safe fixes are applied; generated text and anything that can de-index
+   the site wait for your approval, listed in the run's output.
+
+A run that changes nothing is a healthy run. The loop's state lives in your project's `.agentstore/seo/`:
+`queue.md`, `changes.jsonl`, `baseline.json` and `runs.log`, beside `decisions.md` and `keywords.md`.
+It stores numbers only, never credentials or raw exports.
+
+### Search Console evidence
+
+With your own Search Console access the audit and the loop rank work by what Google actually does with
+the site: queries just off page one, titles that earn fewer clicks than the site's own average at that
+position, pages losing clicks (diagnosed with Google's traffic-drop procedure before anything is edited),
+several pages competing for one query, and the canonical Google chose. Access, best first: API
+credentials you configured (read-only scope), your signed-in Chrome, or an export you place in
+`.agentstore/seo/gsc/`. It never uses a third-party service and never scrapes Google's results. Without
+access these checks are reported as deferred and work is ranked by severity alone.
+
+Asking "why did our traffic drop?" runs that diagnosis first and names the evidenced cause before any fix.
 
 ## How fixes are applied
 
@@ -97,14 +133,19 @@ The audit walks a shipped checklist top to bottom, impact-ordered. A category wi
 | Internationalization | Locale coverage and `x-default` (skipped on a single-locale site) |
 | Local business | Local signals (skipped when the site has no physical location) |
 | Core Web Vitals | LCP, INP, CLS, delivery hygiene, intrusive interstitials |
-| Content and E-E-A-T | Trust signals, experience and expertise, helpful people-first content, freshness |
+| Content and E-E-A-T | Trust signals, experience and expertise, helpful people-first content, freshness, spam-policy violations (hidden text and links, sneaky redirects, back-button hijacking, injected content) |
 | Answer engines (AEO/GEO) | Server-rendered answers, answer-first standalone passages, citeable patterns, entity and author signals, per-engine citation readiness, AI-referral measurement |
 | Agentic commerce | Agentic checkout and payment-mandate readiness (skipped when the site sells nothing) |
+| Search performance | Queries just off page one, low click-through for the position, pages losing clicks, several pages sharing one query, Google's own view of indexing (needs your Search Console access; deferred without it) |
 
 How much can be checked depends on what the audit can reach. Files and `grep` always work and carry
 every auto-fix; a dev server or headless browser adds render-level checks; a public URL adds field
-Core Web Vitals and a live link crawl. A check it cannot reach is reported as deferred with the
-reason, never as a pass.
+Core Web Vitals and a live link crawl; your Search Console access adds the search-performance checks. A
+check it cannot reach is reported as deferred with the reason, never as a pass.
+
+It does not chase magic numbers. There is no ideal count of links per page (Google: "There's no magical
+ideal number of links a given page should contain"), no word-count minimum and no expected click-through
+table; which links to add is chosen from data, from related pages that already mention the target's topic.
 
 ## When to use it
 
@@ -131,6 +172,18 @@ Build a scored keyword list for the site:
 
 ```
 /seo --research-keywords
+```
+
+Run one step of the improvement loop (schedule this):
+
+```
+/seo --loop
+```
+
+See what the next loop run would do, without changing anything:
+
+```
+/seo --loop --scan
 ```
 
 ## Related

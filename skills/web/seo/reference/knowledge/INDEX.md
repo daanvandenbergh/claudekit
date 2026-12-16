@@ -21,7 +21,8 @@ by audit impact (indexation-integrity first). `reference/checklist.md` cites the
 ## foundations
 - [2026-seo-myths](foundations/2026-seo-myths.md) — the checks the audit must NOT flag (llms.txt,
   FAQ/HowTo rich results now fully removed, word count, keyword density, exact char counts, hand-added
-  JSON-LD as a GEO lever) · fact · updated: 2026-07-09
+  JSON-LD as a GEO lever, internal-link count targets, CTR-by-position tables, chunking for Google's AI) · fact ·
+  updated: 2026-12-16
 - [thresholds](foundations/thresholds.md) — the dated numeric bands the checklist restates (Core Web
   Vitals, TTFB, sitemap 50k/50MB, redirect hops, crawl depth, pixel-width title/meta guidance) with
   sources · fact · updated: 2026-07-09
@@ -93,10 +94,11 @@ by audit impact (indexation-integrity first). `reference/checklist.md` cites the
 - [meta-description-snippet-role](titles-descriptions/meta-description-snippet-role.md) — Meta description is a CTR/snippet lever, not a ranking factor; Google builds snippets mostly from body content and only uses the description when it describes the page better. Also: order clauses by load-bearing weight instead of trimming to a character count, how to rebut a third-party tool's "too long" warning, and why one char threshold cannot fit every locale. · fact · updated: 2026-07-18
 
 ## architecture
-- [internal-linking](architecture/internal-linking.md) — Internal links must be crawlable <a href> with descriptive anchor text; every page you care about needs ≥1 inbound internal link. · fact · updated: 2026-07-09
+- [internal-linking](architecture/internal-linking.md) — Internal links must be crawlable <a href> with descriptive anchor text; every page you care about needs ≥1 inbound internal link. · fact · updated: 2026-12-16
 - [pagination](architecture/pagination.md) — rel=next/prev is DEAD (unused by Google since 2019) — paginate with crawlable <a href> sequential links, unique canonical per page, never fragments. · fact · updated: 2026-07-09
 - [site-structure-depth](architecture/site-structure-depth.md) — Keep important pages ≤~3 clicks from home; orphan pages (zero inbound internal links) get poor discovery/ranking; flatter hierarchies distribute link equity better. · fact · updated: 2026-07-09
 - [pillar-cluster](architecture/pillar-cluster.md) — Topical hub/pillar-and-cluster structure — one pillar page links to every cluster page and each cluster links back and to siblings — is the 2026-favoured internal-link topology for topical authority. · fact · updated: 2026-07-09
+- [internal-link-suggestions](architecture/internal-link-suggestions.md) — Which link to add, from data: thinly linked valuable pages (contextual links counted apart from nav), sources whose text already names the target's query, existing phrases as anchors; no link-count target exists (the "~40" is a vendor correlation of inbound links) · procedure · updated: 2026-12-16
 
 ## media
 - [alt-text](media/alt-text.md) — descriptive alt on contentful images (both a11y and image-search context) vs alt="" on purely decorative ones · procedure · updated: 2026-07-09
@@ -138,6 +140,7 @@ by audit impact (indexation-integrity first). `reference/checklist.md` cites the
 - [ai-content-quality-not-origin](content-eeat/ai-content-quality-not-origin.md) — Google judges content by quality/purpose, not by whether AI produced it — AI is not banned; mass low-value scaled output is the spam line · fact · updated: 2026-07-09
 - [scaled-content-site-reputation-spam](content-eeat/scaled-content-site-reputation-spam.md) — The content-spam family — scaled content abuse, site-reputation abuse (Nov-2024 first-party clarification), doorway, thin affiliate, expired-domain, scraped/duplicate · reference · updated: 2026-07-09
 - [freshness-and-authorship](content-eeat/freshness-and-authorship.md) — Freshness is only rewarded when genuine (recency-sensitive queries); author byline/credentials are E-E-A-T signals, not a mechanical bonus; date-faking risks demotion · fact · updated: 2026-07-09
+- [spam-policy-probes](content-eeat/spam-policy-probes.md) — Probes for the spam policies a site's own code can break: hidden text/links, sneaky redirects, back-button hijacking (malicious practices), hacked content and injected links, hidden AI-directed text · reference · updated: 2026-12-16
 
 ## local
 - [gbp-local-pack](local/gbp-local-pack.md) — The local pack ranks on relevance + distance + prominence, and the claimed Google Business Profile is the primary lever — off the site, not in the repo. · fact · updated: 2026-07-09
@@ -162,6 +165,7 @@ by audit impact (indexation-integrity first). `reference/checklist.md` cites the
 - [ai-referral-measurement](answer-engines/ai-referral-measurement.md) — AI-referral attribution (GA4
   AI Assistant channel, verifiable setup vs advisory outcome); CWV is correlational, not causal · fact ·
   updated: 2026-07-09
+- [google-ai-features-guide](answer-engines/google-ai-features-guide.md) — Google's own AI-features guide: no chunking, no AI files or special markup, no structured data needed for AI Overviews/AI Mode; the Search Console generative-AI include/exclude control is the owner's decision · fact · updated: 2026-12-16
 
 ## measurement-tooling
 - [gsc-verify-reports](measurement-tooling/gsc-verify-reports.md) — Google Search Console verify surfaces — URL Inspection (live vs cached), Page Indexing, Performance, Sitemaps, robots.txt reports and which answers which question · procedure · updated: 2026-07-09
@@ -170,6 +174,9 @@ by audit impact (indexation-integrity first). `reference/checklist.md` cites the
 - [retired-seo-tools](measurement-tooling/retired-seo-tools.md) — Retired Google tools the audit must NOT recommend — standalone robots.txt Tester (gone, now the GSC robots.txt report), Mobile-Friendly Test + Mobile Usability report + API (retired) · fact · updated: 2026-07-09
 - [bing-webmaster-tools](measurement-tooling/bing-webmaster-tools.md) — Bing Webmaster Tools verify surfaces — URL Inspection (ex Fetch as Bingbot), Site Scan audit, IndexNow instant submission, and the 2026 AI Performance (GEO) report public preview · reference · updated: 2026-07-09
 - [gsc-generative-ai-performance-reports](measurement-tooling/gsc-generative-ai-performance-reports.md) — GSC's June-2026 impressions-only Generative AI performance reports (Search: AI Overviews/AI Mode; Discover) — no clicks/CTR/query data, partial rollout, opt-out control honored from 17 June 2026 · fact · updated: 2026-07-09
+- [search-console-performance-data](measurement-tooling/search-console-performance-data.md) — The owner's Search Console data as evidence Tier 3: access routes (own API credentials, signed-in browser, export), top rows only, final vs fresh data, URL Inspection 2,000/day per site, the 2025-05-13..2026-04-27 impressions anomaly, no SERP scraping, aggregates only · procedure · updated: 2026-12-16
+- [change-impact](measurement-tooling/change-impact.md) — Judging whether a change helped: wait for the recrawl + a few weeks, one change type per page per window, 28-day weekday-aligned before/after minus untouched pages, anomaly/update windows excluded, inconclusive on thin data · procedure · updated: 2026-12-16
+- [traffic-drop-diagnosis](measurement-tooling/traffic-drop-diagnosis.md) — Google's procedure for a traffic drop: data anomalies first, 16 months, compare period and year over year, search types, Pages table, then Page indexing/Crawl Stats/Security/Manual Actions and Trends; update dates are a hypothesis · procedure · updated: 2026-12-16
 
 ## agentic-commerce
 - [acp-agentic-checkout](agentic-commerce/acp-agentic-checkout.md) — OpenAI/Stripe's Agentic Commerce Protocol (launched 2026-02-16) — the product-feed + 5-endpoint checkout-session REST spec a merchant implements so ChatGPT can complete a purchase in-chat · reference · updated: 2026-07-09

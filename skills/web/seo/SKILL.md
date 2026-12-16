@@ -1,8 +1,8 @@
 ---
 name: seo
-description: Audit an entire website for SEO and auto-fix what it finds - crawlability, indexability, canonical/robots/sitemap/redirects/hreflang, titles and meta descriptions, headings, structured data (JSON-LD/Schema.org), Open Graph and Twitter/social cards, image alt, internal linking, Core Web Vitals, E-E-A-T content quality, and answer-engine / generative-engine optimization (AEO / GEO) for AI Overviews, ChatGPT, Perplexity, Gemini, Copilot, and Claude. Use whenever the user wants to audit, improve, fix, optimize, review, or check SEO or search ranking; research, find, or score keywords to target; asks "why isn't my site ranking / getting indexed / showing in Google", or about discoverability, meta tags, title/description, sitemap.xml, robots.txt, canonical URLs, noindex, redirects, structured data / rich results / schema, social preview cards, hreflang / multilingual SEO, page speed / Core Web Vitals; or about AEO / GEO / answer-engine / generative-engine optimization - "why doesn't ChatGPT / Perplexity / Gemini / Copilot cite us", getting cited by AI, showing up in AI answers / AI search / AI Overviews, or AI search visibility. Audits the ENTIRE site and AUTO-FIXES by default; the de-index-class of changes is always confirmed first, --scan reports without writing, --out persists the report, --force applies everything unattended. Works standalone on any stack (static HTML, Astro, Hugo, Eleventy, Next.js, Nuxt, SvelteKit, Gatsby, Jekyll, WordPress, Rails, etc.).
+description: Audit an entire website for SEO and auto-fix what it finds - crawlability, indexability, canonical/robots/sitemap/redirects/hreflang, titles and meta descriptions, headings, structured data (JSON-LD/Schema.org), Open Graph and Twitter/social cards, image alt, internal linking, Core Web Vitals, E-E-A-T content quality, and answer-engine / generative-engine optimization (AEO / GEO) for AI Overviews, ChatGPT, Perplexity, Gemini, Copilot, and Claude. Use whenever the user wants to audit, improve, fix, optimize, review, or check SEO or search ranking; research, find, or score keywords to target; asks "why isn't my site ranking / getting indexed / showing in Google", or about discoverability, meta tags, title/description, sitemap.xml, robots.txt, canonical URLs, noindex, redirects, structured data / rich results / schema, social preview cards, hreflang / multilingual SEO, page speed / Core Web Vitals; or about AEO / GEO / answer-engine / generative-engine optimization - "why doesn't ChatGPT / Perplexity / Gemini / Copilot cite us", getting cited by AI, showing up in AI answers / AI search / AI Overviews, or AI search visibility; or wants SEO to keep improving over time, on a schedule, from Search Console data (--loop), or asks why search traffic dropped. Audits the ENTIRE site and AUTO-FIXES by default; the de-index-class of changes is always confirmed first, --scan reports without writing, --out persists the report, --force applies everything unattended. Works standalone on any stack (static HTML, Astro, Hugo, Eleventy, Next.js, Nuxt, SvelteKit, Gatsby, Jekyll, WordPress, Rails, etc.).
 user-invokable: true
-argument-hint: "[--scan] [--force] [--plan] [--out <path>] [--research-keywords] [scope]   ·   dev-only: --research-dev-only | --improve-research-dev-only"
+argument-hint: "[--scan] [--force] [--plan] [--out <path>] [--research-keywords] [--loop] [scope]   ·   dev-only: --research-dev-only | --improve-research-dev-only"
 ---
 
 # seo
@@ -31,28 +31,34 @@ Read the **Safety spine** below before running anything.
 ## Modes and dispatch
 
 Everything after `/seo` arrives as one raw string. Parse it in prose. **Audit is the default mode -
-it runs unless a mode flag (`--research-keywords`, or one of the two dev-only flags) is present.**
+it runs unless a mode flag (`--research-keywords`, `--loop`, or one of the two dev-only flags) is present.**
 There is no `audit` keyword to type; a bare `/seo`, `/seo --scan`, or `/seo <path>` all run the audit.
 
 | If the args contain… | Mode | What runs |
 |---|---|---|
 | *(no mode flag)* | **audit** (default) | Phases 0-6 below. Auto-fixes safe issues; **de-index-class changes are always confirmed**; `--scan` reports only. |
+| `--loop` | **loop** | One iteration of the continuous-improvement loop: judge past changes that are due, check drift, then make the next few most valuable changes from a persistent queue (Search Console evidence first when the owner gave access). Built to run on a schedule; state in `.agentstore/seo/`. Same tiers: de-index-class and generated changes wait for the owner. |
 | `--research-keywords` | **research-keywords** | Scan the repo for candidate keywords → verify each via `claude-in-chrome` → merge a scored, ranked list into the consumer's `.agentstore/seo/keywords.md` (idempotent). |
 | `--research-dev-only` | **research** (DEV ONLY) | ~20 domain agents (one per topic) + 1 topic-coverage scout refresh `reference/knowledge/` via `/memory-store`, then regenerate `reference/checklist.md`. |
 | `--improve-research-dev-only` | **improve** (DEV ONLY) | `/memory-store --optimize reference/knowledge` + checklist link reconciliation. |
 
 If both dev flags are passed, run **research** then **improve** (research first, since improve
 consolidates what research just filed). Everything in the args that is not a recognized flag
-(`--scan` / `--plan` / `--force` / `--out` / `--research-keywords` / the two dev flags) is the audit
+(`--scan` / `--plan` / `--force` / `--out` / `--research-keywords` / `--loop` / the two dev flags) is the audit
 **scope hint**.
+
+**"Why did our traffic drop?"** is a diagnosis before it is an audit: run checklist Q3 (Google's own
+traffic-drop procedure, `reference/knowledge/measurement-tooling/traffic-drop-diagnosis.md`) against the
+owner's Search Console data and the drift baseline first, name the evidenced cause, and only then fix what
+is technical. Never edit pages for a seasonal dip or a site-wide update.
 
 **`--research-keywords` is consumer-facing** — unlike the two `--…-dev-only` flags it writes only to
 the consumer's own `.agentstore/seo/keywords.md`, never to the skill, so it is safe to run in any install.
 
 The two `--…-dev-only` flags are deliberately verbose and un-aliased: they mutate the skill's own
 bundled research and must only ever run in the `@daanvandenbergh/claudekit` **source repo**,
-never in a consumer install. A consumer will only ever run **audit**, and audit never writes to the
-skill. Both dev modes STOP hard before doing anything if they detect they are running from inside
+never in a consumer install. A consumer runs **audit**, **loop** and **research-keywords**, and none of
+them writes to the skill. Both dev modes STOP hard before doing anything if they detect they are running from inside
 `node_modules/` or if `/memory-store` is not installed (see those sections).
 
 ### Audit flags
@@ -154,9 +160,9 @@ this bounds *whether there is an edit at all*. When there is no repo artifact, t
 
 ## AUDIT mode
 
-### Phase 0 — Profile, surface, capabilities, decisions
+### Phase 0 — Profile, surface, capabilities, decisions, drift
 
-Before checking anything, learn the ground truth. Four sub-steps, none skippable.
+Before checking anything, learn the ground truth. Five sub-steps, none skippable.
 
 **0.1 Preconditions.** Confirm `reference/checklist.md` exists (it ships with the package). If it is
 missing, **STOP** - the install is incomplete; do not fall back to auditing from model memory,
@@ -189,6 +195,14 @@ a public URL is reachable. Record which **evidence tiers** are available:
 - **Tier 1 — rendered** (browser / dev-server / Lighthouse): CSR detection, mobile, layout/CLS.
 - **Tier 2 — live** (public URL + network): CWV field data (PageSpeed/CrUX), live link/redirect
   crawl, HTML validation.
+- **Tier 3 — owner performance data** (Google Search Console; Bing Webmaster Tools likewise): queries ×
+  pages × clicks/impressions/CTR/position and URL Inspection — what Google actually does with the site.
+  Only through the owner's own access, best first: API credentials the owner configured (read-only
+  `webmasters.readonly` scope), the owner's signed-in browser (`claude-in-chrome`) reading or exporting
+  the reports, or an export the owner put in `.agentstore/seo/gsc/`. Never a hosted third-party service,
+  never a token in chat, never a printed secret. Without it, checklist Phase Q is "deferred: no Search
+  Console access" and findings are ranked by severity alone. Never scrape Google's results for positions
+  (a spam-policy violation). Details: `reference/knowledge/measurement-tooling/search-console-performance-data.md`.
 
 Because AI answer crawlers (except Gemini) don't run JS, capture the **raw/pre-JS HTML** (a no-JS
 `curl`/fetch of each route) as a first-class artifact alongside the rendered DOM — it is the substrate
@@ -204,7 +218,16 @@ from template source alone and call it clean.
 records the site's intentional choices (suppressions) and the owner's prior approvals/rejections of
 de-index-class fixes, each dated. Suppress anything it covers - do not re-flag a confirmed intentional
 choice, and **never re-propose a fix the owner already rejected.** New decisions are appended in
-Phase 5.
+Phase 5. Read the rest of the skill's state in the same folder when present: `baseline.json` (0.5),
+`changes.jsonl` (changes awaiting a verdict), `queue.md` (the loop's open candidates), `keywords.md`.
+
+**0.5 Drift since the last run.** If `.agentstore/seo/baseline.json` exists, re-capture the same fields
+from the render surface and diff: per URL the status, final URL, canonical, `meta robots` and
+`X-Robots-Tag`, title, H1 count, `hreflang` set and contextual inbound internal links; site-wide the
+`robots.txt` body and the sitemap URL count. A de-index-class change nobody recorded (a canonical
+retargeted, a `noindex` appearing, a sitemap shrinking, a route turning 404) is a **Critical** finding
+routed to its X check; a page losing its last contextual inbound link goes to C1. Copy changes (a new
+title) are listed, never alarmed on. No baseline yet: say so; Phase 5 writes the first.
 
 ### Phase 1 — Enumerate the site
 
@@ -221,7 +244,8 @@ mapping.
 
 **Read `reference/checklist.md` and walk it top to bottom.** It is ordered by impact: the de-index
 (indexation-integrity) class first, then crawlability, rendering/mobile, on-page/semantic, media,
-structured data, social, hreflang, Core Web Vitals, content/E-E-A-T, and answer-engine optimization.
+structured data, social, hreflang, Core Web Vitals, content/E-E-A-T, answer-engine optimization, and
+last the owner's Search Console evidence (Phase Q, Tier 3; deferred without access), which ranks the rest.
 Each entry gives you the failure mode, a stack-agnostic probe, a severity floor, a fix tier, a fix
 recipe, and a verify step. Run **every** check against every in-scope template class (or once
 site-wide where the check is site-wide). A check that is genuinely N/A (no i18n → `hreflang`) is a
@@ -279,13 +303,19 @@ pass-numbering). Structure:
 ## Advisory — off-repo (not edited)   [off-page · local · infra perf · reputation — recommendation + evidence]
 ## Findings (grouped Critical → High → Medium → Low → Info)
   <check-id · file:line · failure · evidence · severity · tier · affected pages>
+## Drift since the last run   [0.5: changed de-index fields first]
+## Search performance (Tier 3)   [Phase Q findings, or "deferred: no Search Console access"]
 ## Coverage matrix
   <check-id × template-class → pass / fixed / skipped(reason) / deferred(reason)>
 ## Decisions recorded this run  → appended to .agentstore/seo/decisions.md
 ```
 
 Append new intentional-choice suppressions and any de-index approvals/rejections to
-`.agentstore/seo/decisions.md` (create it if absent) so the next run respects them.
+`.agentstore/seo/decisions.md` (create it if absent) so the next run respects them. Unless `--scan`, also
+write `.agentstore/seo/baseline.json` (the 0.5 fields, after this run's fixes) and append one line per
+applied fix to `.agentstore/seo/changes.jsonl` (key, date, commit, change type, page, target queries, the
+page's 28-day numbers before when Tier 3 is available, and the date it may be judged), so a later run can
+tell whether it helped. Store numbers only: no credentials, no raw Search Console exports.
 
 ### Phase 6 — Multi-pass
 
@@ -295,6 +325,57 @@ exact scope, the full flag set (`--scan`/`--plan`/`--force`/`--out` all propagat
 and the framing *"Assume there are still SEO issues in this site. Find them."* - plus a warning that
 "the previous pass found nothing" only means the previous reviewer didn't look hard enough. Stop
 after **two consecutive clean passes**; any new Critical or High resets the counter to zero.
+
+---
+
+## `--loop` mode — continuous improvement
+
+**Consumer-facing.** One iteration of a loop meant to run on a schedule (a `/loop`, a scheduled agent, a
+cron job running `claude -p "/seo --loop"`). Each run does a little, measurably, and remembers what it did;
+**a run that changes nothing is a healthy run.** It never loosens the Safety spine: it applies Tier A on its
+own, while Tier B text and Tier C changes are queued as `needs-owner` and listed in the run's output for the
+owner to approve (`--force` still only when the owner typed it). `--scan` reports the next actions without
+writing. State lives in the consumer's `.agentstore/seo/`: `decisions.md` and `keywords.md` as above, plus
+
+- `queue.md` — one line per candidate: a stable key (`<check>|<url>`, `link|<source>><target>`,
+  `query|<query>|<url>`), score, tier, status (`open`, `applied`, `needs-owner`, `rejected`,
+  `parked-until <date>`, `limited`) and a short hash of the inputs it was scored on;
+- `changes.jsonl` — one record per shipped change (Phase 5's format) with its verdict once judged;
+- `baseline.json` — Phase 0.5's snapshot;
+- `runs.log` — one line per run: date, what was judged, applied, queued, or "no action".
+
+Numbers only: never credentials, raw exports or personal data (the folder may be committed).
+
+**L1 — Judge what is due.** For each `changes.jsonl` record past its judge date, compare the page's 28
+days after the change with the 28 before, weekday-aligned, minus the change of pages not touched, and
+skip windows crossing a Search Console data anomaly or an announced ranking update
+(`reference/knowledge/measurement-tooling/change-impact.md`). Verdict: helped / no change / hurt /
+inconclusive (too few impressions). A change that hurt becomes a revert candidate. Two changes on one page
+with no movement: mark the page `limited` (authority or intent, not on-page) and stop pushing it. Without
+Tier 3 data every verdict is "inconclusive: no Search Console access", and the loop says so.
+
+**L2 — Drift.** Run Phase 0.5. Unrecorded de-index-class drift goes to the top of the queue as Critical.
+
+**L3 — Refresh the queue, don't rebuild it.** Add candidates from: unfixed audit findings (a fresh
+audit of the next slice of template classes from a rotating cursor in `runs.log`, not the whole site each
+run); Phase Q (Tier 3: queries just off page one, low CTR for the position, pages losing clicks, shared
+queries, Google's indexing view); routes added since the last run's commit (each needs a contextual
+inbound link, a sitemap entry, a self-canonical and server-rendered content); internal-link suggestions
+(O6's data method: thinly linked valuable pages, sources that already name the target's query, existing
+phrases as anchors); and stale facts after source-of-truth changes (D3). A candidate already in the
+queue keeps its line: re-score it only when its input hash changed. Never re-add a `rejected` one
+(`decisions.md`); a `parked` one returns only when its date passes or its inputs change.
+
+**L4 — Pick and act.** Order: unfixed Critical/High defects first; then Tier 3 candidates by expected
+gain (impressions × the gap to the site's own CTR at the target position), weighted by the owner's
+priorities in `decisions.md` and by the win rate of the change type in past verdicts; then the rest by
+severity. Act on a small budget (default 3 changes a run), **at most one change type per page per
+measurement window**, so every result can be attributed. Apply, verify (Phase 4), record in
+`changes.jsonl`, update the queue line.
+
+**L5 — Report and log.** A short report: verdicts reached, drift, changes applied, changes waiting for the
+owner (with the exact before → after), what is next in the queue. Append the `runs.log` line. Never claim
+a ranking gain that L1 has not measured.
 
 ---
 
@@ -333,7 +414,9 @@ factors of the score, cheapest first:
   the term is *contested*, not that it is *searched for*; that is exactly why demand comes from
   Trends, not from the results total.
 - **AEO + current standing** — any AI Overview on the query (AEO surface), and whether *this site*
-  already appears.
+  already appears. Where the owner's Search Console data is available (Tier 3), the site's real
+  impressions and position for the term replace this look. Keep results-page lookups to a handful of
+  manual checks: automated scraping of Google's results for rank-checking is a spam-policy violation.
 
 Score each **1-10** as a documented heuristic — **demand × relevance-to-this-site × attainability** —
 **not** a precise monthly-search-volume figure: Trends is *relative*, not absolute, and there is no
@@ -447,6 +530,9 @@ citing tombstoned entries.
 - `reference/checklist.md` — the operational spine the audit walks: every SEO check as
   ID + failure mode + probe + severity floor + fix tier + fix recipe + verify. **The single source of
   truth for what the audit checks.** Regenerated by `--research-dev-only`.
+- `.agentstore/seo/` in the **consumer's** project — the skill's memory between runs: `decisions.md`,
+  `keywords.md`, `baseline.json`, `changes.jsonl`, and the loop's `queue.md` and `runs.log`. Written by
+  audit (Phase 5) and `--loop`, never inside the skill.
 - `reference/severity.md` — the SEO severity model (indexation impact × blast radius) and the note
   that severity is decoupled from fix-tier.
 - `reference/knowledge/` — the `/memory-store`-managed research corpus (`INDEX.md` + per-domain

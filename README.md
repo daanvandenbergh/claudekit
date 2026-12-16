@@ -27,7 +27,7 @@ skills/
   memory/  agent-memory skills
     memory-store      persist agent memory (facts, preferences, decisions, project state) into a de-duplicated, agent-readable Markdown store (--store) and keep it organized (--optimize)
   web/     web / SEO skills
-    seo               audit the whole site for SEO and auto-fix what's safe (titles, meta, structured data, canonical/robots/sitemap, Core Web Vitals, answer-engine optimization); the de-index-class of changes is always confirmed first, --scan reports only
+    seo               audit the whole site for SEO and auto-fix what's safe (titles, meta, structured data, canonical/robots/sitemap, Core Web Vitals, answer-engine optimization); the de-index-class of changes is always confirmed first, --scan reports only, --loop keeps improving the site on a schedule from Search Console data
 rules/     CLAUDE.md snippets you compose into a project's CLAUDE.md
   core_principles.md        simplicity-first / no-laziness / minimal-impact
   workflow.md               plan-mode, subagents, self-improvement loop, verification, task management
