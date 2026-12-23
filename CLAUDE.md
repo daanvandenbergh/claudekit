@@ -1,17 +1,18 @@
 # Project: claudekit
 
 `@daanvandenbergh/claudekit` - a content-only npm package of reusable Claude Code
-skills and CLAUDE.md rule snippets. There is no build step, no `dist/`, no runtime code: the
+skills and CLAUDE.md rule snippets. There is no build step, no `dist/`, no library code: the
 published artifact is just the `skills/` and `rules/` trees (see `files` in `package.json`).
 Consumers link skills via a symlink into `.claude/skills/` and `@`-import rules into their
 own `CLAUDE.md`; see `README.md`.
 
 ## Layout
 - `skills/ts/` - code-quality skills (`audit`, `audit-deep-logic`, `audit-security`, `audit-tests`).
-- `skills/memory/` - agent-memory skills (`memory-store`).
+- `skills/memory/` - agent-memory skills (`memory-store`, `claudekit-compact-agentstore`).
 - `skills/web/` - web skills (`seo`).
 - `rules/` - standalone CLAUDE.md snippets (`core_principles.md`, `workflow.md`, `todo.md`,
-  `active_sessions.md`, `ts_coding_standards.md`, `ts_modular_coding.md`, `audit_security_rules.md`).
+  `agentstore.md`, `active_sessions.md`, `ts_coding_standards.md`, `ts_modular_coding.md`, `audit_security_rules.md`).
+- `tests/` - `npm test` (`node --test`) for the scripts a skill ships. Not published to npm; runs before each publish.
 - `docs/` - the documentation site (Next.js + `@daanvandenbergh/scribekit`), published to GitHub
   Pages by `.github/workflows/deploy.yml` as a static export. Pages are MDX under
   `docs/content/<slug>/en.mdx`; the `Docs` wiring is `docs/app/(docs)/_docs.ts`. Not published to

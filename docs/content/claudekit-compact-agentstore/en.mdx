@@ -1,0 +1,114 @@
+---
+title: "/claudekit-compact-agentstore"
+description: "Reference for the /claudekit-compact-agentstore skill - clean up a bloated .agentstore/ by saving the lasting facts, deleting the rest after one approval, and indexing what stays."
+tab: "Reference"
+group: "Skills"
+order: 7
+icon: "book"
+keywords:
+    - claudekit-compact-agentstore
+    - agentstore cleanup
+    - claude code skill
+image: "/assets/docs/claudekit-compact-agentstore/hero.en.jpg"
+updated: "2026-12-23"
+---
+
+`/claudekit-compact-agentstore` cleans up `.agentstore/`, the folder where agents keep temporary files,
+state and memory. Left alone it fills with screenshots, logs and old review rounds until no agent can find
+anything in it. The skill protects what is still used, saves the few facts that last, deletes the rest once
+you approve, and writes a short `INDEX.md` for the next agent.
+
+It deletes first and condenses last. Rewriting notes over and over strips the reasons and conditions that
+made them useful, so whole output files go and good notes stay as they are.
+
+## Install
+
+```sh
+mkdir -p .claude/skills
+
+ln -s ../../node_modules/@daanvandenbergh/claudekit/skills/memory/claudekit-compact-agentstore \
+      .claude/skills/claudekit-compact-agentstore
+```
+
+Then restart Claude Code so it picks up the new skill.
+
+## Usage
+
+```
+/claudekit-compact-agentstore [--plan] [<subfolder>]
+```
+
+| Token | What it does | Default |
+| --- | --- | --- |
+| `--plan` | Surveys the store and shows the deletion plan, then stops. Changes nothing. | Off: the skill asks for approval, then carries the plan out |
+| `<subfolder>` | Limits the run to one part of the store. | The whole `.agentstore/` |
+
+## What a run does
+
+1. **Looks for live work.** Folders used by a session claim, a running process or an unfinished job are left whole.
+2. **Measures** each folder: size, file count, newest change, and whether git tracks it.
+3. **Classifies** by evidence, building the keep-list first. It searches the project for every reference to a
+   path before calling it unused.
+4. **Shows one plan and asks.** Nothing is deleted before you approve, and anything it cannot classify comes
+   to you as a question.
+5. **Saves what lasts** into code, docs, `TODO.md` or a durable note, and commits it.
+6. **Deletes** exactly the approved paths, through the script below.
+7. **Tidies** what is left: duplicates, contradictions, `.gitignore` and `INDEX.md`.
+8. **Verifies**: runs the checks that read the store, and looks for references to deleted paths.
+
+## What it will not delete
+
+| Class | Example |
+| --- | --- |
+| Live | output of a job another session is still running |
+| Used | a queue a tool reads, a baseline a test compares against |
+| Irreplaceable | decisions, approvals, evidence, ledgers, licences |
+| Knowledge | a lesson the code, git and docs do not hold |
+| Unknown | anything it could not prove to be one of the others |
+
+Security rules, accepted risks and legal evidence are also never reworded or merged.
+
+## The delete script
+
+Most of a store is ignored or untracked, so git cannot bring it back. The skill therefore deletes through
+`scripts/delete.mjs`, which takes a list: the time the survey began, then one path per line, relative to
+`.agentstore/`.
+
+```
+# since 2026-01-31T09:00:00Z
+lighthouse
+design/rating/round-1
+```
+
+Run it from the project root:
+
+```sh
+S=.claude/skills/claudekit-compact-agentstore/scripts/delete.mjs
+
+node $S list.txt            # checks and reports the size, deletes nothing
+node $S list.txt --apply    # deletes what passes the same checks
+```
+
+It skips a path that:
+
+- leaves the store, directly or through a symlink
+- changed after the survey began
+- is a git repository, contains one, or lies inside one
+- holds tracked files with uncommitted changes
+
+It exits `1` when it skipped anything and `2` when it refused to run: wrong usage, a list without a valid
+time, or a repository git cannot read.
+
+## When to use it
+
+Run it when the store has become noise, or when an agent reports that it passed 1 GB or 5,000 files. Start with `--plan` if
+you only want to see what is in there. On a clean store the right result is no change.
+
+Import the `agentstore.md` [rule](/rules/) as well. The skill clears the backlog; the rule stops it from
+growing back.
+
+## Related
+
+- [Rules](/rules/) - `agentstore.md`, the standing rule for the same folder.
+- [/memory-store](/memory-store/) - files and organizes memory entries inside one directory.
+- [Skills and rules](/skills-and-rules/) - how a symlinked skill and an imported rule differ.

@@ -1,6 +1,6 @@
 ---
 title: "CLAUDE.md rules"
-description: "Reference for all seven rule snippets in claudekit: what each one asks the agent to do, who it is for, and how to @-import them."
+description: "Reference for all eight rule snippets in claudekit: what each one asks the agent to do, who it is for, and how to @-import them."
 tab: "Reference"
 group: "Rules"
 order: 1
@@ -10,7 +10,7 @@ keywords:
     - claudekit rules
     - agent rules
 image: "/assets/docs/rules/hero.en.jpg"
-updated: "2026-08-11"
+updated: "2026-12-23"
 ---
 
 A rule is a standalone Markdown fragment that starts at heading level `##` and carries one set of
@@ -29,6 +29,7 @@ Add one line per rule you want:
 @node_modules/@daanvandenbergh/claudekit/rules/core_principles.md
 @node_modules/@daanvandenbergh/claudekit/rules/workflow.md
 @node_modules/@daanvandenbergh/claudekit/rules/todo.md
+@node_modules/@daanvandenbergh/claudekit/rules/agentstore.md
 @node_modules/@daanvandenbergh/claudekit/rules/active_sessions.md
 @node_modules/@daanvandenbergh/claudekit/rules/ts_coding_standards.md
 @node_modules/@daanvandenbergh/claudekit/rules/ts_modular_coding.md
@@ -65,6 +66,18 @@ names the excuses that do not count ("it is out of scope", "it touches other fil
 decision"), requires every item that does get written to read as a copy-paste-ready prompt with exact
 paths and a verifying command, and treats a growing list as a failure signal. For projects where the
 agent quietly files work instead of finishing it.
+
+## `agentstore.md`
+
+What `.agentstore/` is for, and how it stays small enough to be useful. Temporary files go in the session's
+scratch directory or a gitignored `.agentstore/tmp/<job>/`, which the agent deletes before its final reply.
+Everything else is durable: it has to be something a future session needs and cannot get from the code, git,
+the docs or by re-running a command, it lives in a folder named by topic rather than by phase or date, and
+it has one line in `.agentstore/INDEX.md`, the file agents start from. Files that a skill or script owns
+follow their owner's rules. Notes are corrected in place instead of gaining a second version. An agent that
+writes to the store also sweeps `tmp/` folders untouched for 14 days, and suggests
+[/claudekit-compact-agentstore](/claudekit-compact-agentstore/) once the store passes 1 GB or 5,000 files.
+Those numbers are conventions, not measured optima. For any project whose agents keep files between sessions.
 
 ## `active_sessions.md`
 
@@ -113,4 +126,6 @@ make an audit pass. For any project running security audits.
   hunts the invariants each run, the rule keeps the registry honest as the code moves.
 - [/memory-store](/memory-store/) - the skill `workflow.md` points at for storing a lesson after a
   correction.
+- [/claudekit-compact-agentstore](/claudekit-compact-agentstore/) - cleans up a store that grew before
+  `agentstore.md` was in place.
 - [Skills and rules](/skills-and-rules/) - how `@`-imports and symlinks differ, and what ships in each tree.

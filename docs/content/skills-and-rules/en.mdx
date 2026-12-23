@@ -10,7 +10,7 @@ keywords:
     - claude.md rules
     - symlink
 image: "/assets/docs/skills-and-rules/hero.en.jpg"
-updated: "2026-08-11"
+updated: "2026-12-23"
 ---
 
 claudekit ships two kinds of content, and they reach Claude Code through two different mechanisms.
@@ -79,6 +79,7 @@ root, next to `node_modules`.
 | [/audit-security](/audit-security/) | Whole-project security engagement: real scanners, a threat model, and an LLM repo review. | `skills/ts/audit-security` |
 | [/audit-tests](/audit-tests/) | Finds untested logic and writes edge-case-exhaustive tests in the project's own style. | `skills/ts/audit-tests` |
 | [/memory-store](/memory-store/) | Files agent memory into a directory as de-duplicated Markdown, and keeps it organized. | `skills/memory/memory-store` |
+| [/claudekit-compact-agentstore](/claudekit-compact-agentstore/) | Cleans up a bloated `.agentstore/`: saves the lasting facts, deletes the rest after one approval, indexes what stays. | `skills/memory/claudekit-compact-agentstore` |
 | [/seo](/seo/) | Audits a whole site for SEO, AEO, and structured data, and fixes what it finds. | `skills/web/seo` |
 
 ## Which rules ship
@@ -90,6 +91,7 @@ Every file in [rules/](/rules/) is standalone. Import only the ones you want.
 | `core_principles.md` | Simplicity first, root causes over patches, minimal blast radius. |
 | `workflow.md` | Workflow orchestration, starting with plan mode as the default for non-trivial work. |
 | `todo.md` | Deferring work is a last resort, and how a deferred item must be written down. |
+| `agentstore.md` | What belongs in `.agentstore/`, and how it stays small enough to use. |
 | `active_sessions.md` | One file per session recording what each agent in the repo is currently doing. |
 | `ts_coding_standards.md` | Punctuation, indentation, and production-grade TypeScript conventions. |
 | `ts_modular_coding.md` | Organize the codebase as isolated modules behind one public namespace each. |

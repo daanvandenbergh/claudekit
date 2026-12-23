@@ -26,12 +26,14 @@ skills/
     audit-tests       hunt untested logic and write edge-case-exhaustive unit tests to total coverage
   memory/  agent-memory skills
     memory-store      persist agent memory (facts, preferences, decisions, project state) into a de-duplicated, agent-readable Markdown store (--store) and keep it organized (--optimize)
+    claudekit-compact-agentstore  clean up a bloated .agentstore/: protect what is used, save the lasting facts, delete the rest after one approval, index what stays
   web/     web / SEO skills
     seo               audit the whole site for SEO and auto-fix what's safe (titles, meta, structured data, canonical/robots/sitemap, Core Web Vitals, answer-engine optimization); the de-index-class of changes is always confirmed first, --scan reports only, --loop keeps improving the site on a schedule from Search Console data
 rules/     CLAUDE.md snippets you compose into a project's CLAUDE.md
   core_principles.md        simplicity-first / no-laziness / minimal-impact
   workflow.md               plan-mode, subagents, self-improvement loop, verification, task management
   todo.md                   the deferred-work (TODO.md) convention
+  agentstore.md             what belongs in .agentstore/ (temporary work, reusable notes and state) and how it stays small
   active_sessions.md        the .agentstore/active_sessions/ one-file-per-session convention for concurrent agents
   ts_coding_standards.md    TypeScript house style (docstrings, no suppression directives)
   ts_modular_coding.md      one module, one domain, one public surface
@@ -73,6 +75,10 @@ ln -s ../../node_modules/@daanvandenbergh/claudekit/skills/ts/audit-tests \
 ln -s ../../node_modules/@daanvandenbergh/claudekit/skills/memory/memory-store \
       .claude/skills/memory-store
 
+# the .agentstore/ cleanup skill
+ln -s ../../node_modules/@daanvandenbergh/claudekit/skills/memory/claudekit-compact-agentstore \
+      .claude/skills/claudekit-compact-agentstore
+
 # a web / SEO skill
 ln -s ../../node_modules/@daanvandenbergh/claudekit/skills/web/seo \
       .claude/skills/seo
@@ -93,6 +99,7 @@ the file in `node_modules` so the rule text auto-updates with the package:
 @node_modules/@daanvandenbergh/claudekit/rules/core_principles.md
 @node_modules/@daanvandenbergh/claudekit/rules/workflow.md
 @node_modules/@daanvandenbergh/claudekit/rules/todo.md
+@node_modules/@daanvandenbergh/claudekit/rules/agentstore.md
 @node_modules/@daanvandenbergh/claudekit/rules/audit_security_rules.md
 ```
 
