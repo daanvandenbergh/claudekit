@@ -153,7 +153,9 @@ test("works in a repository without commits, keeping what is staged", async (t) 
 
 test("refuses to run when git cannot read the repository", async (t) => {
     const p = project(t, ["f"], { git: true });
-    const result = await remove(p, ["f"], { env: { GIT_TEST_ASSUME_DIFFERENT_OWNER: "1" } });
+    // The machine's own git config may trust every directory (GitHub's runners do), so leave it out.
+    const env = { GIT_TEST_ASSUME_DIFFERENT_OWNER: "1", GIT_CONFIG_NOSYSTEM: "1", GIT_CONFIG_GLOBAL: "/dev/null" };
+    const result = await remove(p, ["f"], { env });
     assert.equal(result.status, 2);
     assert.ok(p.has("f"));
 });
